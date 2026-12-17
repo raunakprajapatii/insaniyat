@@ -1,0 +1,22 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="402" height="375" viewBox="0 0 402 375" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Blush backdrop" clip-path="url(#clip0_0_4)">
+<rect width="402" height="375" fill="url(#paint0_linear_0_4)"/>
+<circle id="Left outer arc" cx="11.5" cy="149.5" r="86" stroke="#AA5D87" stroke-opacity="0.22"/>
+<circle id="Left inner arc" cx="11.5" cy="149.5" r="64" stroke="#AA5D87" stroke-opacity="0.16"/>
+<circle id="Right outer arc" cx="388" cy="182" r="75.5" stroke="#AA5D87" stroke-opacity="0.23"/>
+<circle id="Right inner arc" cx="388" cy="182" r="55.5" stroke="#AA5D87" stroke-opacity="0.17"/>
+<circle id="Left rose dot" cx="72.5" cy="93.5" r="2.5" fill="#AB5E8F" fill-opacity="0.49"/>
+<circle id="Right rose dot" cx="330.5" cy="197.5" r="2.5" fill="#AB5E8F" fill-opacity="0.46"/>
+<circle id="Lower rose dot" cx="45" cy="235" r="2" fill="#AB5E8F" fill-opacity="0.36"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_4" x1="201" y1="0" x2="201" y2="375" gradientUnits="userSpaceOnUse">
+<stop stop-color="#F2DFED"/>
+<stop offset="0.61" stop-color="#FBE7DC"/>
+<stop offset="1" stop-color="#FBF7FA"/>
+</linearGradient>
+<clipPath id="clip0_0_4">
+<rect width="402" height="375" fill="white"/>
+</clipPath>
+</defs>
+</svg>
