@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Link } from 'expo-router';
+import { Link, router } from 'expo-router';
+import { signIn, signUp } from 'aws-amplify/auth';
+import { authError, profileRequest } from '../auth/aws';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export function AuthScreen({ mode }: { mode: 'login' | 'signup' }) {
@@ -15,15 +17,50 @@ export function AuthScreen({ mode }: { mode: 'login' | 'signup' }) {
   const [visible, setVisible] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [notice, setNotice] = useState('');
+  const [busy, setBusy] = useState(false);
 
-  function submit() {
+  async function submit() {
+    if (busy) return;
     const next: Record<string, string> = {};
     if (signup && (!name.trim() || name.trim().length > 80)) next.name = 'Enter your name (up to 80 characters).';
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) next.email = 'Enter a valid email address.';
     if (!password) next.password = 'Enter your password.';
     else if (signup && (password.length < 12 || !/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/[0-9]/.test(password))) next.password = 'Use 12 or more characters with uppercase, lowercase, and a number.';
     setErrors(next);
-    setNotice(Object.keys(next).length ? '' : 'Account access will be available after the AWS connection is configured.');
+    if (Object.keys(next).length) { setNotice(''); return; }
+    setBusy(true);
+    setNotice('');
+    try {
+      const username = email.trim().toLowerCase();
+      if (signup) {
+        const result = await signUp({ username, password, options: { userAttributes: { email: username, name: name.trim() } } });
+        if (result.nextStep.signUpStep === 'CONFIRM_SIGN_UP') {
+          router.push({ pathname: '/verify-email', params: { email: username } });
+        } else {
+          router.replace('/');
+        }
+      } else {
+        const result = await signIn({ username, password });
+        if (result.isSignedIn) {
+          const profile = await profileRequest('GET');
+          router.replace(profile.version > 0 ? '/home' : '/profile');
+        } else if (result.nextStep.signInStep === 'CONFIRM_SIGN_UP') {
+          router.push({ pathname: '/verify-email', params: { email: username } });
+        } else if (result.nextStep.signInStep === 'RESET_PASSWORD') {
+          router.push({ pathname: '/forgot-password', params: { email: username } });
+        } else {
+          setNotice('This account needs another sign-in step. Please contact the team.');
+        }
+      }
+    } catch (error) {
+      if (!signup && error instanceof Error && error.name === 'UserNotConfirmedException') {
+        router.push({ pathname: '/verify-email', params: { email: email.trim().toLowerCase() } });
+      } else {
+        setNotice(authError(error));
+      }
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -57,11 +94,11 @@ export function AuthScreen({ mode }: { mode: 'login' | 'signup' }) {
                 </View>
                 {errors.password && <Text style={s.error}>{errors.password}</Text>}
               </View>
-              {!signup && <Pressable accessibilityRole="button" hitSlop={10} style={s.forgot} onPress={() => setNotice('Password recovery will be available when the recovery screen is ready.')}><Text style={s.link}>Forgot password?</Text></Pressable>}
+              {!signup && <Pressable accessibilityRole="button" hitSlop={10} style={s.forgot} onPress={() => router.push({ pathname: '/forgot-password', params: { email } })}><Text style={s.link}>Forgot password?</Text></Pressable>}
             </View>
             {!!notice && <Text accessibilityLiveRegion="polite" style={s.notice}>{notice}</Text>}
             <View style={s.actions}>
-              <Pressable accessibilityRole="button" onPress={submit} style={({ pressed }) => [s.button, pressed && { opacity: 0.85 }]}><LinearGradient colors={['#862c63', '#66204d']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.gradient}><Text style={s.buttonText}>{signup ? 'Sign up' : 'Log in'}</Text></LinearGradient></Pressable>
+              <Pressable accessibilityRole="button" onPress={submit} disabled={busy} style={({ pressed }) => [s.button, pressed && { opacity: 0.85 }]}><LinearGradient colors={['#862c63', '#66204d']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.gradient}><Text style={s.buttonText}>{busy ? 'Please wait…' : signup ? 'Sign up' : 'Log in'}</Text></LinearGradient></Pressable>
               <View style={s.divider} />
               <View style={s.account}><Text style={s.subtitle}>{signup ? 'Already have an account?' : 'Don’t have an account?'}</Text><Link href={signup ? '/' : '/signup'} replace accessibilityRole="link" style={s.accountLink}>{signup ? 'Log in' : 'Sign up'}</Link></View>
             </View>
@@ -72,7 +109,7 @@ export function AuthScreen({ mode }: { mode: 'login' | 'signup' }) {
   );
 }
 
-const s = StyleSheet.create({
+export const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#fbf7fa' },
   scroll: { flexGrow: 1, alignItems: 'center' },
   canvas: { width: '100%', maxWidth: 440 },

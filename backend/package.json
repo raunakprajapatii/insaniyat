@@ -1,7 +1,8 @@
 {
   "name": "insaniyat-backend",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
-  "scripts": { "test": "node --test", "check": "node --check src/handler.mjs" },
+  "scripts": { "test": "node --test", "check": "node --check src/handler.mjs && node --check src/cases.mjs" },
   "dependencies": { "@aws-sdk/client-dynamodb": "^3.0.0", "@aws-sdk/lib-dynamodb": "^3.0.0" }
 }

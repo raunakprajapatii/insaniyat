@@ -44,11 +44,24 @@ Resources:
           AttributeType: S
         - AttributeName: sk
           AttributeType: S
+        - AttributeName: gsi1pk
+          AttributeType: S
+        - AttributeName: gsi1sk
+          AttributeType: S
       KeySchema:
         - AttributeName: pk
           KeyType: HASH
         - AttributeName: sk
           KeyType: RANGE
+      GlobalSecondaryIndexes:
+        - IndexName: CityFeed
+          KeySchema:
+            - AttributeName: gsi1pk
+              KeyType: HASH
+            - AttributeName: gsi1sk
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
       SSESpecification:
         SSEEnabled: true
       PointInTimeRecoverySpecification:
@@ -94,6 +107,49 @@ Resources:
             ApiId: !Ref Api
             Path: /me
             Method: PUT
+  CasesFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: src/cases.handler
+      Runtime: nodejs22.x
+      Timeout: 10
+      MemorySize: 128
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref Data
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: [dynamodb:GetItem, dynamodb:Query, dynamodb:PutItem]
+              Resource:
+                - !GetAtt Data.Arn
+                - !Sub '${Data.Arn}/index/CityFeed'
+      Events:
+        CreateCase:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /cases
+            Method: POST
+        ListCases:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /cities/{city}/requests
+            Method: GET
+        ListAlerts:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /cities/{city}/alerts
+            Method: GET
+        GetCase:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /cases/{id}
+            Method: GET
   ProfileLogs:
     Type: AWS::Logs::LogGroup
     Properties:

@@ -4,6 +4,7 @@ import { useFonts } from 'expo-font';
 import { Inter_400Regular, Inter_600SemiBold, Inter_700Bold } from '@expo-google-fonts/inter';
 import { Fraunces_400Regular, Fraunces_400Regular_Italic } from '@expo-google-fonts/fraunces';
 import { ActivityIndicator, Text, View } from 'react-native';
+import '../auth/aws';
 
 export default function Layout() {
   const [loaded, error] = useFonts({ Inter_400Regular, Inter_600SemiBold, Inter_700Bold, Fraunces_400Regular, Fraunces_400Regular_Italic });
