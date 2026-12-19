@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Insaaniyat helps neighbours in Bhopal coordinate winter support for people and community animals. Members can report needs, volunteer, and track outcomes. Approved NGOs can run collection drives. Use fictional records for the demo.
+Insaaniyat helps neighbours in Bhopal coordinate winter support for people and community animals. Members can report needs, volunteer, and track outcomes. NGO collection drives are deferred unless time permits. Use fictional records for the demo.
 
 ## Project structure and status
 
@@ -21,17 +21,17 @@ Insaaniyat helps neighbours in Bhopal coordinate winter support for people and c
 | 1. App foundation | Theme, navigation, reusable controls, loading and errors | Auth foundation implemented |
 | 2. Sign-in and AWS | Cognito, API Gateway, Lambda, DynamoDB, protected profiles | AWS stack and client integrated, live account testing pending |
 | 3. Report a need | Category, quantity, locality, private address, consent, preview and save | Frontend and request API implemented; live account test pending |
-| 4. Discover needs | City list, filters, details and alerts | Home list, filters, empty state and detail screen implemented; alerts UI pending |
-| 5. Review reports | Coordinator approval, clarification, withdrawal and duplicates | Planned |
-| 6. Claim and complete | Claim, release, expiry, directions, outcome, confirm and reopen | Commitments and outcome UI shells implemented; backend pending |
-| 7. Photos | Optional upload, validation, metadata removal and private S3 storage | Planned |
-| 8. City map | Amazon Location map, approximate markers and list fallback | Planned |
-| 9. NGO drives | Approved representatives, creation, pledges, receipts and closure | Planned |
-| 10. My activity | Reports, assignments, pledges and history | Planned |
+| 4. Discover needs | City map, request list, filters and details | Home map, list, filters, empty state and detail screen implemented; Android verification pending |
+| 5. Review reports | Coordinator approval, clarification, withdrawal and duplicates | People consent review and flagged Animal review implemented; coordinator account and live test pending |
+| 6. Claim and complete | Claim, release, expiry, directions, outcome, confirm and reopen | Backend, app flow and optional delivery photo implemented; live two-account app test pending |
+| 7. Photos | Optional upload, validation, metadata removal and private S3 storage | Backend and mobile picker connected; device upload test pending |
+| 8. City map | Interactive Bhopal map, approximate markers and list fallback | Map UI and pin API deployed; Android build verification pending |
+| 9. NGO drives | Approved representatives, creation, pledges, receipts and closure | Deferred; optional if time permits |
+| 10. My activity | Reports, assignments and history | My Requests and My Commitments implemented |
 | 11. Android verification | APK, two-account tests, concurrency and persistence | Planned |
 | 12. Submission | Writeup, credits, video, link checks and receipt | Planned |
 
-Build modules in order when the team approves each. Frontend screens accompany the relevant feature module.
+The current build focuses on individual people and animal requests. Frontend screens accompany the relevant feature module. NGO work is optional after the core flow is verified.
 
 ## Screen flow
 
@@ -53,18 +53,14 @@ flowchart TD
     I --> N[Directions or release]
     N --> O[Record outcome]
     O --> Q[Reporter confirms or reopens]
-    H --> T[Drive details and pledge]
-    H --> L[Alerts]
-    L --> R
     H --> M[My activity]
     H --> Y[Profile]
-    Y --> Z[Approved NGO: create drive and manage receipts]
     Y --> W[Coordinator: review reports]
 ```
 
 ## Figma screen guidance
 
-Use Home, Alerts, My activity and Profile as bottom tabs. Home has a city selector, map/list, People/Animals/NGO filters, request cards and a prominent Post & alert action.
+Use Home for discovery and keep My activity and Profile accessible from navigation. Home has the Bhopal map, People/Animals filters, request cards and a prominent Post & alert action. A separate Alerts page is out of scope because it would repeat the Home request list.
 
 | Screen | Controls |
 |---|---|
@@ -75,23 +71,21 @@ Use Home, Alerts, My activity and Profile as bottom tabs. Home has a city select
 | Profile setup | Name, Bhopal preselected, continue |
 | Post | Category, need, quantity, observation time, locality, private address/pin, landmark, optional photo, consent and preview |
 | Request detail | Status, history, claim, directions, release, outcome, confirm or reopen as permitted |
-| Drive detail | Target, received, outstanding promises, deadline, collection point and pledge quantity |
-| NGO management | Create drive, record arrivals, cancel outstanding pledges, end intake and close |
 | Coordinator review | Approve, request clarification, withdraw or mark duplicate |
-| My activity | Reports, assignments, pledges and history |
+| My activity | Reports, assignments and history |
 | Profile | Edit name/city and sign out |
 
 Include loading, empty, error, retry and saving states. Show role-specific actions to authorised members. Keep private directions restricted to the reporter, active assignee and coordinator.
 
 The login/signup design uses the exported wordmark and blush backdrop, Fraunces headings, Inter body text, plum gradient buttons, rounded white cards and tinted category chips. Preserve scrolling with the keyboard open. Signup heading was reduced slightly to fit the mobile width.
 
-The updated Figma file includes Home (populated and empty), Post a need, Preview request, Request details (open and claimed), My Commitments and Record outcome. The Expo app now has routes for these screens. Home, post, preview and open details use the deployed Bhopal request API; claim and outcome actions remain disabled until their backend exists. No photo or pin is represented as a real uploaded asset.
+The updated Figma file includes Home (populated and empty), Post a need, Preview request, Request details (open and claimed), My Commitments and Record outcome. The Expo app has routes for these screens. Home, post, preview, details, claim, directions, commitments and outcome actions use the deployed Bhopal API. A My Requests screen lets reporters find deliveries awaiting confirmation. Photo and pin uploads remain unavailable.
 
 ## Backend and AWS
 
 The planned request path is Cognito authentication, API Gateway JWT validation, Lambda business rules and DynamoDB persistence. S3 is planned for private photos. CloudWatch provides logs. Use server-managed roles and separate private directions from public summaries.
 
-Current endpoints are GET /me, PUT /me, POST /cases, GET /cases/{id}, GET /cities/Bhopal/requests and GET /cities/Bhopal/alerts. PUT /me uses expectedVersion for conditional updates. Request creation uses a client-generated UUID for retries and a transactional write for its public, private and alert records. See [backend guide](backend/README.md) for setup and response contracts. Claims, history, drives and outcomes remain to be built.
+The API covers profiles, case creation/discovery with public pins, claim/release, private directions, delivery outcomes, reporter decisions, commitments, reporter history, coordinator review and private case photos. PUT /me uses expectedVersion for conditional updates. Case actions use mutation IDs, expected versions and transactional state/history writes. See [backend guide](backend/README.md) for setup and response contracts. Mobile review and photo screens are connected; live account and device verification remain. Drives are deferred.
 
 Run frontend commands from app:
 
@@ -126,7 +120,7 @@ Official sources:
 
 ## Demo plan
 
-Target 2 minutes 45 seconds. Launch the Android app and show the Bhopal map. Post a fictional animal bedding request, switch accounts, claim it, show directions, record the outcome and confirm closure. Publish an NGO drive for ten blankets, pledge two and record their arrival. Show two received and eight remaining. Refresh and show the corresponding AWS-backed records.
+Target 2 minutes 45 seconds. Launch the Android app and show the Bhopal home screen. Post a fictional animal bedding request, switch accounts, claim it, show directions, record the outcome and confirm closure. Refresh and show the corresponding AWS-backed records. If time permits, demonstrate a second request for a person.
 
 ## Verification and sources
 

@@ -16,7 +16,8 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.raunakprajapatii.insaniyat"
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -24,8 +25,27 @@
     "plugins": [
       "expo-router",
       "expo-font",
-      "expo-image"
+      "expo-image",
+      "@maplibre/maplibre-react-native",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow Insaaniyat to select a photo for a community request.",
+          "cameraPermission": "Allow Insaaniyat to take a photo for a community request.",
+          "microphonePermission": false
+        }
+      ]
     ],
-    "scheme": "insaniyat"
+    "scheme": "insaniyat",
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "4af97868-fa21-4f29-9cbd-e0c2370718fa"
+      }
+    }
   }
 }

@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Category } from './api';
 
 export const colors = { ink: '#352031', muted: '#655261', plum: '#792655', border: '#eadde6', canvas: '#fbf7fa', blush: '#f7e7f0' };
-export const mapImage = require('../../assets/figma/flow/bhopal-map.png');
+export const mapImage = require('../../assets/figma/flow/bhopal-map.jpg');
 
 export function Page({ children, scroll = true }: { children: ReactNode; scroll?: boolean }) {
   const insets = useSafeAreaInsets();

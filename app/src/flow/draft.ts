@@ -1,7 +1,8 @@
 import 'react-native-get-random-values';
 import type { CaseDraft } from './api';
+import type { PickedCasePhoto } from './photo';
 
-function uuid() {
+export function newMutationId() {
   const bytes = new Uint8Array(16);
   globalThis.crypto.getRandomValues(bytes);
   bytes[6] = (bytes[6] & 0x0f) | 0x40;
@@ -11,10 +12,13 @@ function uuid() {
 }
 
 export function newDraft(): CaseDraft {
-  return { id: uuid(), category: 'people', need: '', quantity: '', city: 'Bhopal', locality: '', landmark: '', preciseAddress: '', observedAt: new Date().toISOString(), consentToShare: false };
+  return { id: newMutationId(), category: 'people', need: '', quantity: '', city: 'Bhopal', locality: '', landmark: '', preciseAddress: '', observedAt: new Date().toISOString(), consentToShare: false };
 }
 
 let current = newDraft();
+let currentPhoto: PickedCasePhoto | null = null;
 export const getDraft = () => current;
 export const saveDraft = (draft: CaseDraft) => { current = draft; };
-export const clearDraft = () => { current = newDraft(); };
+export const getDraftPhoto = () => currentPhoto;
+export const saveDraftPhoto = (photo: PickedCasePhoto | null) => { currentPhoto = photo; };
+export const clearDraft = () => { current = newDraft(); currentPhoto = null; };

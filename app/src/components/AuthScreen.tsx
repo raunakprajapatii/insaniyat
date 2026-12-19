@@ -1,9 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Link, router } from 'expo-router';
-import { signIn, signUp } from 'aws-amplify/auth';
+import { fetchAuthSession, signIn, signUp } from 'aws-amplify/auth';
 import { authError, profileRequest } from '../auth/aws';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -17,7 +17,30 @@ export function AuthScreen({ mode }: { mode: 'login' | 'signup' }) {
   const [visible, setVisible] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [notice, setNotice] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(!signup);
+
+  useEffect(() => {
+    if (signup) return;
+    let active = true;
+    async function resumeSession() {
+      try {
+        const session = await fetchAuthSession();
+        if (!active || !session.tokens?.accessToken) return;
+        try {
+          const profile = await profileRequest('GET');
+          if (active) router.replace(profile.version > 0 ? '/home' : '/profile');
+        } catch {
+          if (active) router.replace('/profile');
+        }
+      } catch {
+        // No saved session: stay on the login screen.
+      } finally {
+        if (active) setBusy(false);
+      }
+    }
+    resumeSession();
+    return () => { active = false; };
+  }, [signup]);
 
   async function submit() {
     if (busy) return;
@@ -42,8 +65,12 @@ export function AuthScreen({ mode }: { mode: 'login' | 'signup' }) {
       } else {
         const result = await signIn({ username, password });
         if (result.isSignedIn) {
-          const profile = await profileRequest('GET');
-          router.replace(profile.version > 0 ? '/home' : '/profile');
+          try {
+            const profile = await profileRequest('GET');
+            router.replace(profile.version > 0 ? '/home' : '/profile');
+          } catch {
+            router.replace('/profile');
+          }
         } else if (result.nextStep.signInStep === 'CONFIRM_SIGN_UP') {
           router.push({ pathname: '/verify-email', params: { email: username } });
         } else if (result.nextStep.signInStep === 'RESET_PASSWORD') {
@@ -56,7 +83,7 @@ export function AuthScreen({ mode }: { mode: 'login' | 'signup' }) {
       if (!signup && error instanceof Error && error.name === 'UserNotConfirmedException') {
         router.push({ pathname: '/verify-email', params: { email: email.trim().toLowerCase() } });
       } else {
-        setNotice(authError(error));
+        setNotice(signup ? authError(error) : `Sign-in failed: ${authError(error)}`);
       }
     } finally {
       setBusy(false);

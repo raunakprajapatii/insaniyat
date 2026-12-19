@@ -2,7 +2,7 @@
 
 See the [project knowledge base](PROJECT_KNOWLEDGE_BASE.md) for the module roadmap, screen flow, design guidance and competition checklist.
 
-Insaaniyat is an Android app being built for Winter Hacks 2026 to help neighbours in Bhopal report winter needs and coordinate support for people and community animals. The planned journey connects a request for supplies with a volunteer visit and a confirmed outcome. NGO collection drives will support contributions from multiple members.
+Insaaniyat is an Android app being built for Winter Hacks 2026 to help neighbours in Bhopal report winter needs and coordinate support for people and community animals. The current scope connects a request for supplies with a volunteer visit and a confirmed outcome. NGO collection drives are a possible later addition if time permits.
 
 ## Current build
 
@@ -10,8 +10,9 @@ Insaaniyat is an Android app being built for Winter Hacks 2026 to help neighbour
 - AWS SAM infrastructure for Cognito, API Gateway, Lambda, DynamoDB, and CloudWatch logging.
 - Protected profile read/update endpoints with Bhopal as the pilot city and version checks for competing saves.
 - Authenticated request creation, Bhopal request feed, request details, and basic alert feed. Public and private request data are stored separately.
+- Conditional claims, private directions, delivery outcomes, reporter confirmation, and preserved case history.
 
-AWS infrastructure is deployed in `ap-southeast-2`. Account, profile, and request screens use the deployed services. Claims, delivery outcomes, photos, pins, NGO drives, live account testing, and physical-device testing remain pending. No completed winter-support workflow is claimed yet.
+AWS infrastructure is deployed in `ap-southeast-2`. Account, profile, request, claim and outcome screens use the deployed services. A full-screen interactive Bhopal map is implemented locally; touch interaction is confined to the open middle area between the quote and the requests panel. Approximate request pins, coordinator review and clarification, private case photos, optional delivery proof photos, and flagging Animal reports for review are connected in the app. Animal reports publish immediately unless flagged. Live account testing and physical-device testing remain pending. NGO drives are deferred. A synthetic two-member Lambda test completed the case workflow against DynamoDB; the full mobile workflow with real accounts is still unverified.
 
 ## Run the frontend
 
@@ -23,7 +24,16 @@ npm ci
 npm start
 ```
 
-Use `npm run web` for a browser preview. A compatible Expo development environment is required for Android. Verification of an installed APK is pending.
+Use `npm run web` for a browser preview. Android sign-in requires an installed build: AWS Amplify v6 uses native modules that Expo Go does not include. To create a test APK, sign in to an Expo account and run these commands from `app/`:
+
+```powershell
+npx eas-cli@latest login
+npx eas-cli@latest build --platform android --profile preview
+```
+
+Install the APK from the build link on your Android phone, then test sign-up, verification and login in the installed Insaaniyat app. Verification of an installed APK is pending.
+
+The Home and request location screens use MapLibre Native with OpenFreeMap map tiles based on OpenStreetMap data. No Google Cloud account, billing setup or map API key is needed. The map needs an internet connection; the public OpenFreeMap service is provided without a service guarantee. Attribution appears on both map screens. Rebuild the APK after map changes because MapLibre includes native Android code.
 
 ```powershell
 npx tsc --noEmit
@@ -33,7 +43,7 @@ npx expo export --platform android --output-dir dist-check
 
 ## AWS architecture
 
-The intended path is Android → Cognito access token → API Gateway JWT authorization → Lambda → DynamoDB. The current API provides profile read/update, request creation and details, and Bhopal request and alert feeds. Identity comes from the verified token. Profile updates require the current version. Private request addresses are returned only to their reporter.
+The intended path is Android → Cognito access token → API Gateway JWT authorization → Lambda → DynamoDB. The API provides profiles, Bhopal case discovery, claiming, directions, outcomes, reporter decisions and activity lists. Identity comes from the verified token. Profile and case updates require the current version. Private request addresses are returned only to the reporter or current assignee.
 
 The infrastructure template defines these resources and was deployed on 18 December 2026. The latest stack update reached `UPDATE_COMPLETE`, and an unsigned API request returned HTTP 401. Setup commands, stack outputs, and the API contract are in [the backend guide](backend/README.md).
 
@@ -44,7 +54,7 @@ npm test
 npm run check
 ```
 
-Local checks passed for ten backend tests, frontend type checking and lint, browser form interactions, and web and Android bundle exports. A direct Lambda smoke test against DynamoDB verified request creation, the Bhopal feed, alerts, and private address protection; its synthetic records were removed. Real Cognito account testing is pending. The SAM template passed CloudFormation lint. Dependency audit currently reports three moderate findings through Expo's dependency tree.
+Local checks passed for fourteen backend tests, frontend type checking and lint, browser form interactions, and web and Android bundle exports. Direct Lambda smoke tests against DynamoDB verified posting, claiming, privacy, partial delivery, reopening and closure; their synthetic records were removed. Real Cognito account testing is pending. The SAM template passed CloudFormation lint. Dependency audit currently reports three moderate findings through Expo's dependency tree.
 
 ## Design and planning
 

@@ -66,6 +66,24 @@ Resources:
         SSEEnabled: true
       PointInTimeRecoverySpecification:
         PointInTimeRecoveryEnabled: true
+  Photos:
+    Type: AWS::S3::Bucket
+    Properties:
+      LifecycleConfiguration:
+        Rules:
+          - Id: ExpireOutcomeProofs
+            Status: Enabled
+            Prefix: outcomes/
+            ExpirationInDays: 30
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
   Api:
     Type: AWS::Serverless::HttpApi
     Properties:
@@ -118,13 +136,18 @@ Resources:
       Environment:
         Variables:
           TABLE_NAME: !Ref Data
+          CLAIM_TTL_SECONDS: '7200'
+          PHOTO_BUCKET: !Ref Photos
       Policies:
         - Statement:
             - Effect: Allow
-              Action: [dynamodb:GetItem, dynamodb:Query, dynamodb:PutItem]
+              Action: [dynamodb:GetItem, dynamodb:Query, dynamodb:PutItem, dynamodb:DeleteItem, dynamodb:UpdateItem]
               Resource:
                 - !GetAtt Data.Arn
                 - !Sub '${Data.Arn}/index/CityFeed'
+            - Effect: Allow
+              Action: [s3:GetObject, s3:PutObject, s3:DeleteObject]
+              Resource: !Sub '${Photos.Arn}/*'
       Events:
         CreateCase:
           Type: HttpApi
@@ -149,6 +172,102 @@ Resources:
           Properties:
             ApiId: !Ref Api
             Path: /cases/{id}
+            Method: GET
+        ReviewQueue:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /review/cases
+            Method: GET
+        MyCapabilities:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /me/capabilities
+            Method: GET
+        ReviewCase:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /cases/{id}/review
+            Method: POST
+        FlagAnimalCase:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /cases/{id}/flag
+            Method: POST
+        UploadOutcomePhoto:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /cases/{id}/outcome-photo
+            Method: POST
+        ReadOutcomePhoto:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /cases/{id}/outcome-photo
+            Method: GET
+        AnswerClarification:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /cases/{id}/clarification
+            Method: POST
+        UploadCasePhoto:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /cases/{id}/photo
+            Method: POST
+        ReadCasePhoto:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /cases/{id}/photo
+            Method: GET
+        GetDirections:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /cases/{id}/directions
+            Method: GET
+        ClaimCase:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /cases/{id}/claim
+            Method: POST
+        ReleaseCase:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /cases/{id}/release
+            Method: POST
+        RecordOutcome:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /cases/{id}/outcome
+            Method: POST
+        DecideOutcome:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /cases/{id}/decision
+            Method: POST
+        MyCommitments:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /me/commitments
+            Method: GET
+        MyReports:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /me/reports
             Method: GET
   ProfileLogs:
     Type: AWS::Logs::LogGroup

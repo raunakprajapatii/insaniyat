@@ -3,16 +3,19 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 
 import { router } from 'expo-router';
 import { fetchUserAttributes, signOut } from 'aws-amplify/auth';
 import { authError, profileRequest, type Profile } from '../auth/aws';
+import { getCapabilities } from '../flow/api';
 
 export default function ProfileSetup() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [name, setName] = useState('');
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
+  const [coordinator, setCoordinator] = useState(false);
   useEffect(() => {
     Promise.all([profileRequest('GET'), fetchUserAttributes()])
       .then(([saved, attributes]) => { setProfile(saved); setName(saved.displayName || attributes.name || ''); })
       .catch(error => setNotice(authError(error)));
+    getCapabilities().then(value => setCoordinator(value.coordinator)).catch(() => setCoordinator(false));
   }, []);
   async function save() {
     if (!profile || !name.trim()) { setNotice('Enter your name.'); return; }
@@ -32,7 +35,9 @@ export default function ProfileSetup() {
     </> : <ActivityIndicator color="#792655" />}
     {!!notice && <Text accessibilityLiveRegion="polite" style={styles.notice}>{notice}</Text>}
     {!!profile?.displayName && <Pressable accessibilityRole="button" onPress={() => router.push('/home')}><Text style={styles.signout}>Go to Home</Text></Pressable>}
+    <Pressable accessibilityRole="button" onPress={() => router.push('/reports')}><Text style={styles.signout}>My Requests</Text></Pressable>
     <Pressable accessibilityRole="button" onPress={() => router.push('/commitments')}><Text style={styles.signout}>My Commitments</Text></Pressable>
+    {coordinator && <Pressable accessibilityRole="button" onPress={() => router.push('/review')}><Text style={styles.signout}>Coordinator review queue</Text></Pressable>}
     <Pressable accessibilityRole="button" onPress={leave}><Text style={styles.signout}>Sign out</Text></Pressable>
   </View>;
 }

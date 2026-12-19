@@ -3,6 +3,15 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "scripts": { "test": "node --test", "check": "node --check src/handler.mjs && node --check src/cases.mjs" },
-  "dependencies": { "@aws-sdk/client-dynamodb": "^3.0.0", "@aws-sdk/lib-dynamodb": "^3.0.0" }
+  "scripts": {
+    "test": "node --test",
+    "check": "node --check src/handler.mjs && node --check src/cases.mjs && node --check src/case-actions.mjs && node --check src/review.mjs && node --check src/photos.mjs"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.0.0",
+    "@aws-sdk/client-s3": "^3.1194.0",
+    "@aws-sdk/lib-dynamodb": "^3.0.0",
+    "@aws-sdk/s3-request-presigner": "^3.1194.0",
+    "sharp": "^0.35.6"
+  }
 }
