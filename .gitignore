@@ -5,3 +5,11 @@ node_modules/
 !.env.example
 *.pem
 *.key
+# Local planning and generated submission files
+/INSANIYAT_SPEC.md
+/PROJECT_KNOWLEDGE_BASE.md
+/SHELTER_CHECK_PLAN.md
+/WINTER_HELP_BUILD_AUDIT.md
+/output/
+/app/AGENTS.md
+/*.zip
