@@ -2,6 +2,8 @@ import 'react-native-get-random-values';
 import 'react-native-url-polyfill/auto';
 import { Amplify } from 'aws-amplify';
 import { fetchAuthSession } from 'aws-amplify/auth';
+import { getCurrentLanguage } from '../flow/language';
+import { localizeError } from '../flow/localized-native';
 
 export const API_URL = 'https://gf7lrl624m.execute-api.ap-southeast-2.amazonaws.com';
 
@@ -16,7 +18,17 @@ Amplify.configure({
   },
 });
 
-export type Profile = { memberId: string; displayName: string; city: string; version: number };
+export type Profile = { memberId: string; displayName: string; city: string; version: number; hasPhoto?: boolean };
+
+export async function profilePhotoRequest(method: 'GET' | 'POST', body?: { data: string; expectedVersion: number }): Promise<string | Profile> {
+  const session = await fetchAuthSession();
+  const token = session.tokens?.accessToken?.toString();
+  if (!token) throw new Error('Your session has expired. Please log in again.');
+  const response = await fetch(`${API_URL}/me/photo`, { method, headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, ...(body ? { body: JSON.stringify(body) } : {}) });
+  const result = await response.json();
+  if (!response.ok) throw new Error(localizeError(result.error?.message ?? 'Could not load your profile photo.', getCurrentLanguage()));
+  return method === 'GET' ? result.url : result.profile;
+}
 
 export async function profileRequest(method: 'GET' | 'PUT', body?: { displayName: string; city: string; expectedVersion: number }): Promise<Profile> {
   const session = await fetchAuthSession();
@@ -28,7 +40,7 @@ export async function profileRequest(method: 'GET' | 'PUT', body?: { displayName
     ...(body ? { body: JSON.stringify(body) } : {}),
   });
   const result = await response.json();
-  if (!response.ok) throw new Error(result.error?.message ?? result.message ?? 'Could not load your profile.');
+  if (!response.ok) throw new Error(localizeError(result.error?.message ?? result.message ?? 'Could not load your profile.', getCurrentLanguage()));
   return result.profile;
 }
 
@@ -43,7 +55,7 @@ export function authError(error: unknown): string {
       UserNotFoundException: 'The email or password is incorrect.',
       LimitExceededException: 'Too many attempts. Please try again later.',
     };
-    return known[error.name] ?? error.message;
+    return localizeError(known[error.name] ?? error.message, getCurrentLanguage());
   }
-  return 'Something went wrong. Please try again.';
+  return localizeError('Something went wrong. Please try again.', getCurrentLanguage());
 }

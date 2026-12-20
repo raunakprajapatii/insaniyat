@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Image } from 'expo-image';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Pressable, Text, TextInput } from '../flow/localized-native';
 import { Button, Card, Hero, Page, colors } from '../flow/ui';
 import { caseAction, getCase, uploadOutcomePhoto, type CaseSummary } from '../flow/api';
 import { newMutationId } from '../flow/draft';
@@ -54,7 +55,7 @@ export default function Outcome() {
     } finally { setBusy(false); }
   }
   return <Page><Hero eyebrow="Volunteer" title="Record outcome" subtitle="Log what you delivered and what’s still needed." />
-    {item ? <Card><Text style={s.caseTitle}>{item.need}</Text><Text style={s.sub}>{item.locality} · {item.remaining} still needed</Text></Card> : <Card><Text style={s.sub}>Open a claimed request to record its outcome.</Text></Card>}
+    {item ? <Card><Text translate={false} style={s.caseTitle}>{item.need}</Text><Text style={s.sub}>{item.locality} · {item.remaining} still needed</Text></Card> : <Card><Text style={s.sub}>Open a claimed request to record its outcome.</Text></Card>}
     <Card><Text style={s.title}>Delivery details</Text><Text style={s.label}>What was delivered</Text><TextInput style={s.input} accessibilityLabel="What was delivered" value={delivered} onChangeText={setDelivered} placeholder="e.g. Warm blankets" placeholderTextColor="#776574" editable={!!item?.claimedByYou} maxLength={300} /><View style={s.row}><View style={s.half}><Text style={s.label}>Quantity delivered</Text><TextInput style={s.input} accessibilityLabel="Quantity delivered" value={quantity} onChangeText={value => setQuantity(value.replace(/\D/g, ''))} keyboardType="number-pad" editable={!!item?.claimedByYou} /></View><View style={s.half}><Text style={s.label}>Still needed</Text><View style={s.remaining}><Text style={s.remainingText}>{item ? Math.max(0, item.remaining - (Number(quantity) || 0)) : '—'}</Text></View></View></View>{item && <Text style={s.partial}>{remaining ? `Partial delivery · ${remaining} still needed` : 'Fully delivered'}</Text>}</Card>
     <Card><Text style={s.title}>Delivery photo</Text><View style={s.photo}>{photo ? <Image source={{ uri: photo.uri }} style={s.photoPreview} contentFit="cover" accessibilityLabel="Selected delivery photo" /> : <Text style={s.photoText}>Optional photo of what was delivered</Text>}<View style={s.photoActions}><Pressable accessibilityRole="button" disabled={photoBusy || busy || submitted} onPress={() => selectPhoto('library')}><Text style={s.photoActionText}>{photoBusy ? 'Preparing…' : 'Choose photo'}</Text></Pressable><Pressable accessibilityRole="button" disabled={photoBusy || busy || submitted} onPress={() => selectPhoto('camera')}><Text style={s.photoActionText}>Take photo</Text></Pressable>{photo && !submitted && <Pressable accessibilityRole="button" disabled={busy} onPress={() => setPhoto(null)}><Text style={s.photoActionText}>Remove</Text></Pressable>}</View></View><Text style={s.sub}>Show the items at handover. Include recognizable people only with their permission.</Text></Card>
     {!!notice && <Text accessibilityLiveRegion="polite" style={s.error}>{notice}</Text>}

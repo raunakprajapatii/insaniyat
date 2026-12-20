@@ -19,7 +19,8 @@ function fakeDb() {
     if (input.Key) return { Item: structuredClone(items.get(itemKey(input.Key))) };
     if (input.KeyConditionExpression) {
       const pk = input.ExpressionAttributeValues[':member'];
-      return { Items: [...items.values()].filter(item => item.pk === pk && item.sk.startsWith('CASE#')).map(item => structuredClone(item)) };
+      const prefix = input.ExpressionAttributeValues[':case'] ?? input.ExpressionAttributeValues[':past'];
+      return { Items: [...items.values()].filter(item => item.pk === pk && item.sk.startsWith(prefix)).map(item => structuredClone(item)) };
     }
     if (input.TransactItems) {
       for (const action of input.TransactItems) {
@@ -58,6 +59,7 @@ test('release, expiry and replacement revoke former assignee access', async () =
   const db = fakeDb();
   assert.equal((await run(db, 'POST /cases/{id}/claim', 'bob', body(3, 1))).statusCode, 200);
   assert.equal((await run(db, 'POST /cases/{id}/release', 'bob', body(4, 2))).statusCode, 200);
+  assert.equal(result(await run(db, 'GET /me/commitments', 'bob')).pastCases[0].commitmentStatus, 'released');
   assert.equal((await run(db, 'GET /cases/{id}/directions', 'bob')).statusCode, 403);
   assert.equal((await run(db, 'POST /cases/{id}/claim', 'bob', body(5, 3))).statusCode, 200);
   db.items.get(`CASE#${id}|META`).claimExpiresAt = '2000-01-01T00:00:00.000Z';
@@ -77,6 +79,7 @@ test('partial outcome reopens with remaining need and retries do not duplicate h
   const decision = await run(db, 'POST /cases/{id}/decision', 'alice', body(10, 3, { decision: 'reopen', reason: 'One still needed' }));
   assert.equal(result(decision).case.remaining, 1);
   assert.equal(result(decision).case.state, 'open');
+  assert.equal(result(await run(db, 'GET /me/commitments', 'bob')).pastCases[0].commitmentStatus, 'partial');
   assert.equal([...db.items.values()].filter(item => item.sk.startsWith('EVENT#') && item.action === 'outcome').length, 1);
 });
 
@@ -87,5 +90,6 @@ test('full outcome closes only after reporter confirmation', async () => {
   const decided = await run(db, 'POST /cases/{id}/decision', 'alice', body(13, 3, { decision: 'confirm' }));
   assert.equal(result(decided).case.state, 'closed');
   assert.equal(result(decided).case.remaining, 0);
+  assert.equal(result(await run(db, 'GET /me/commitments', 'bob')).pastCases[0].commitmentStatus, 'completed');
   assert.equal(db.items.get(`CASE#${id}|META`).gsi1pk, undefined);
 });

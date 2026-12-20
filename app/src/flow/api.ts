@@ -1,5 +1,7 @@
 import { fetchAuthSession } from 'aws-amplify/auth';
 import { API_URL } from '../auth/aws';
+import { getCurrentLanguage } from './language';
+import { localizeError } from './localized-native';
 
 export type Category = 'people' | 'animals';
 export type CaseSummary = {
@@ -10,6 +12,7 @@ export type CaseSummary = {
   state: 'open' | 'review' | 'claimed' | 'awaiting_confirmation' | 'closed'; version: number;
   remaining: number; claimExpiresAt?: string | null; preciseAddress?: string; consentToShare?: boolean;
   claimedByYou?: boolean; isReporter?: boolean;
+  commitmentStatus?: 'released' | 'awaiting_confirmation' | 'partial' | 'completed'; commitmentAt?: string;
   pendingOutcome?: { delivered: string; quantityDelivered: number; recordedAt: string; hasPhoto?: boolean } | null;
   canUploadOutcomePhoto?: boolean;
   flag?: { reason: string; flaggedAt: string };
@@ -36,7 +39,7 @@ async function request(path: string, method = 'GET', body?: unknown) {
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
   const result = await response.json();
-  if (!response.ok) throw new Error(result.error?.message ?? result.message ?? 'Something went wrong. Please try again.');
+  if (!response.ok) throw new Error(localizeError(result.error?.message ?? result.message ?? 'Something went wrong. Please try again.', getCurrentLanguage()));
   return result;
 }
 
@@ -79,8 +82,9 @@ export async function createCase(draft: CaseDraft): Promise<CaseSummary> {
   return (await request('/cases', 'POST', body)).case;
 }
 
-export async function listCommitments(): Promise<CaseSummary[]> {
-  return (await request('/me/commitments')).cases;
+export async function listCommitments(): Promise<{ cases: CaseSummary[]; pastCases: CaseSummary[] }> {
+  const result = await request('/me/commitments');
+  return { cases: result.cases, pastCases: result.pastCases ?? [] };
 }
 
 export async function listReports(): Promise<CaseSummary[]> {

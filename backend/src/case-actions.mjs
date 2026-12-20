@@ -25,7 +25,14 @@ export async function handleCaseAction(db, table, event, actor, claimSeconds = 7
       const { Item: item } = await db.send(new GetCommand({ TableName: table, Key: key(assignment.caseId), ConsistentRead: true }));
       if (item && active(item, now) && item.assigneeId === actor) cases.push({ ...view(item), claimedByYou: true });
     }
-    return response(200, { cases });
+    const history = await db.send(new QueryCommand({ TableName: table, KeyConditionExpression: 'pk = :member AND begins_with(sk, :past)', ExpressionAttributeValues: { ':member': `MEMBER#${actor}`, ':past': 'PAST#CASE#' }, Limit: 50 }));
+    const pastCases = [];
+    for (const record of history.Items ?? []) {
+      if (cases.some(item => item.id === record.caseId)) continue;
+      const { Item: item } = await db.send(new GetCommand({ TableName: table, Key: key(record.caseId), ConsistentRead: true }));
+      if (item) pastCases.push({ ...view(item), commitmentStatus: record.status, commitmentAt: record.updatedAt });
+    }
+    return response(200, { cases, pastCases: pastCases.sort((a, b) => b.commitmentAt.localeCompare(a.commitmentAt)) });
   }
   if (route === 'GET /me/reports') {
     const found = await db.send(new QueryCommand({ TableName: table, KeyConditionExpression: 'pk = :member AND begins_with(sk, :report)', ExpressionAttributeValues: { ':member': `MEMBER#${actor}`, ':report': 'REPORT#' }, Limit: 50 }));
@@ -83,6 +90,7 @@ export async function handleCaseAction(db, table, event, actor, claimSeconds = 7
     if (!active(current, now) || current.assigneeId !== actor) return fail(403, 'NOT_ASSIGNEE', 'Only the current assignee can release this claim.');
     next.state = 'open'; delete next.assigneeId; delete next.claimExpiresAt;
     writes.push({ Delete: { TableName: table, Key: assignmentKey(actor, id) } });
+    writes.push({ Put: { TableName: table, Item: { pk: `MEMBER#${actor}`, sk: `PAST#CASE#${id}`, caseId: id, status: 'released', updatedAt: now } } });
   } else if (action === 'outcome') {
     if (!active(current, now) || current.assigneeId !== actor) return fail(403, 'NOT_ASSIGNEE', 'Only the current assignee can record an outcome.');
     if (body.quantityDelivered > (current.remaining ?? current.quantity)) return fail(400, 'EXCESS_QUANTITY', 'Delivered quantity exceeds what is still needed.');
@@ -90,6 +98,7 @@ export async function handleCaseAction(db, table, event, actor, claimSeconds = 7
     next.pendingOutcome = { delivered: body.delivered.trim(), quantityDelivered: body.quantityDelivered, actorId: actor, recordedAt: now };
     delete next.assigneeId; delete next.claimExpiresAt;
     writes.push({ Delete: { TableName: table, Key: assignmentKey(actor, id) } });
+    writes.push({ Put: { TableName: table, Item: { pk: `MEMBER#${actor}`, sk: `PAST#CASE#${id}`, caseId: id, status: 'awaiting_confirmation', updatedAt: now } } });
     eventDetails = { delivered: body.delivered.trim(), quantityDelivered: body.quantityDelivered };
   } else if (action === 'decision') {
     if (current.reporterId !== actor) return fail(403, 'NOT_REPORTER', 'Only the reporter can decide the outcome.');
@@ -102,6 +111,7 @@ export async function handleCaseAction(db, table, event, actor, claimSeconds = 7
     if (next.state === 'closed') { delete next.gsi1pk; delete next.gsi1sk; }
     eventAction = next.state === 'closed' ? 'closed' : 'reopened';
     eventDetails = { quantityDelivered: current.pendingOutcome.quantityDelivered, remaining, reason: body.reason?.trim() ?? '' };
+    writes.push({ Put: { TableName: table, Item: { pk: `MEMBER#${current.pendingOutcome.actorId}`, sk: `PAST#CASE#${id}`, caseId: id, status: next.state === 'closed' ? 'completed' : 'partial', updatedAt: now } } });
   }
 
   const result = view(next);

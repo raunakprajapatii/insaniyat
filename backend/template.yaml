@@ -107,11 +107,15 @@ Resources:
       Environment:
         Variables:
           TABLE_NAME: !Ref Data
+          PHOTO_BUCKET: !Ref Photos
       Policies:
         - Statement:
             - Effect: Allow
               Action: [dynamodb:GetItem, dynamodb:UpdateItem]
               Resource: !GetAtt Data.Arn
+            - Effect: Allow
+              Action: [s3:GetObject, s3:PutObject, s3:DeleteObject]
+              Resource: !Sub '${Photos.Arn}/*'
       Events:
         ReadProfile:
           Type: HttpApi
@@ -125,6 +129,18 @@ Resources:
             ApiId: !Ref Api
             Path: /me
             Method: PUT
+        ReadProfilePhoto:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /me/photo
+            Method: GET
+        UploadProfilePhoto:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /me/photo
+            Method: POST
   CasesFunction:
     Type: AWS::Serverless::Function
     Properties:

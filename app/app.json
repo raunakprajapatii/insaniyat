@@ -30,7 +30,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Allow Insaaniyat to select a photo for a community request.",
+          "photosPermission": "Allow Insaaniyat to select photos for your profile or a community request.",
           "cameraPermission": "Allow Insaaniyat to take a photo for a community request.",
           "microphonePermission": false
         }

@@ -57,3 +57,13 @@ test('new profiles default to Bhopal and other cities are rejected', async () =>
   assert.equal(JSON.parse(result.body).profile.city, 'Bhopal');
   assert.equal((await handler(event('PUT /me', { displayName: 'Alice', city: 'Delhi', expectedVersion: 0 }))).statusCode, 400);
 });
+
+test('profile photos require a saved profile and valid image bytes', async () => {
+  const db = { async send() { return { Item: { displayName: 'Alice', version: 1 } }; } };
+  const storage = { async send() { throw Error('Storage must not be called'); } };
+  const handler = createHandler(db, 'test', 'photos', storage);
+  const invalid = await handler(event('POST /me/photo', { data: Buffer.from('not an image').toString('base64'), expectedVersion: 1 }));
+  assert.equal(invalid.statusCode, 400);
+  const missing = createHandler({ async send() { return {}; } }, 'test', 'photos', storage);
+  assert.equal((await missing(event('GET /me/photo'))).statusCode, 404);
+});

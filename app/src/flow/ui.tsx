@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, Text } from './localized-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Category } from './api';
@@ -12,7 +13,7 @@ export const mapImage = require('../../assets/figma/flow/bhopal-map.jpg');
 export function Page({ children, scroll = true }: { children: ReactNode; scroll?: boolean }) {
   const insets = useSafeAreaInsets();
   const content = <View style={[styles.pageContent, { paddingTop: insets.top + 10, paddingBottom: Math.max(insets.bottom, 18) + 12 }]}>{children}</View>;
-  return scroll ? <ScrollView style={styles.page} contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">{content}</ScrollView> : <View style={styles.page}>{content}</View>;
+  return scroll ? <KeyboardAvoidingView style={styles.page} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}><ScrollView style={styles.page} contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">{content}</ScrollView></KeyboardAvoidingView> : <View style={styles.page}>{content}</View>;
 }
 
 export function Hero({ eyebrow, title, subtitle, compact = false }: { eyebrow?: string; title: string; subtitle?: string; compact?: boolean }) {
@@ -34,7 +35,7 @@ export function Card({ children, style }: { children: ReactNode; style?: object 
 }
 
 export function Button({ label, onPress, secondary = false, disabled = false }: { label: string; onPress: () => void; secondary?: boolean; disabled?: boolean }) {
-  return <Pressable accessibilityRole="button" disabled={disabled} onPress={onPress} style={[styles.button, secondary && styles.secondary, disabled && { opacity: 0.55 }]}>
+  return <Pressable accessibilityRole="button" accessibilityState={{ disabled }} disabled={disabled} onPress={onPress} style={({ pressed }) => [styles.button, secondary && styles.secondary, pressed && { opacity: 0.82 }, disabled && { opacity: 0.55 }]}>
     {secondary ? <Text style={styles.secondaryText}>{label}</Text> : <LinearGradient colors={['#862c63', '#66204d']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.gradient}><Text style={styles.buttonText}>{label}</Text></LinearGradient>}
   </Pressable>;
 }
@@ -60,9 +61,9 @@ export const styles = StyleSheet.create({
   card: { backgroundColor: '#fff', borderRadius: 20, borderWidth: 1, borderColor: colors.border, padding: 16 },
   button: { minHeight: 52, borderRadius: 14, overflow: 'hidden' },
   gradient: { minHeight: 52, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
-  buttonText: { color: '#fff', fontFamily: 'Inter_700Bold', fontSize: 15 },
+  buttonText: { color: '#fff', fontFamily: 'Inter_700Bold', fontSize: 15, textAlign: 'center', flexShrink: 1 },
   secondary: { backgroundColor: '#fff', borderWidth: 1, borderColor: '#ddbdd2', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
-  secondaryText: { color: colors.plum, fontFamily: 'Inter_700Bold', fontSize: 14 },
+  secondaryText: { color: colors.plum, fontFamily: 'Inter_700Bold', fontSize: 14, textAlign: 'center', flexShrink: 1 },
   badge: { backgroundColor: '#f7e7ee', borderRadius: 6, alignSelf: 'flex-start', paddingHorizontal: 7, paddingVertical: 4 },
   badgeText: { color: colors.plum, fontFamily: 'Inter_700Bold', fontSize: 11 },
 });

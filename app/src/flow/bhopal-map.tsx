@@ -1,4 +1,5 @@
-import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Linking, StyleSheet, View } from 'react-native';
+import { Pressable, Text } from './localized-native';
 import type { Category } from './api';
 
 export const BHOPAL_CENTER: [number, number] = [77.4126, 23.2599];

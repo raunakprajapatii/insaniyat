@@ -1,16 +1,20 @@
 import { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Pressable, Text, TextInput } from '../flow/localized-native';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Link, router } from 'expo-router';
 import { fetchAuthSession, signIn, signUp } from 'aws-amplify/auth';
 import { authError, profileRequest } from '../auth/aws';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useLanguage } from '../flow/language';
 
 export function AuthScreen({ mode }: { mode: 'login' | 'signup' }) {
   const signup = mode === 'signup';
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
+  const compact = height < 900;
   const insets = useSafeAreaInsets();
+  const { language, setLanguage } = useLanguage();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -95,17 +99,17 @@ export function AuthScreen({ mode }: { mode: 'login' | 'signup' }) {
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[s.scroll, { paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, 19) }]}>
         <View style={s.canvas}>
           <Image source={require('../../assets/figma/backdrop.svg')} style={s.backdrop} contentFit="cover" accessible={false} />
-          <View style={s.header}>
-            <Pressable accessibilityRole="button" accessibilityLabel="Language: English" hitSlop={8} style={s.language} onPress={() => setNotice('English is the current app language.')}><Text style={s.link}>en</Text></Pressable>
-            <Image source={require('../../assets/figma/wordmark.png')} accessibilityLabel="Insaaniyat" style={s.logo} contentFit="cover" />
+          <View style={[s.header, compact && s.compactHeader]}>
+            <Pressable accessibilityRole="button" accessibilityLabel={language === 'en' ? 'Switch to Hindi' : 'Switch to English'} hitSlop={8} style={s.language} onPress={() => setLanguage(language === 'en' ? 'hi' : 'en')}><Text style={s.link}>{language === 'en' ? 'en' : 'हि'}</Text></Pressable>
+            <Image source={require('../../assets/figma/wordmark.png')} accessibilityLabel="Insaaniyat" style={[s.logo, compact && s.compactLogo]} contentFit="cover" />
             <View style={s.quoteRow}><View style={s.ornament} /><Text style={[s.quote, width < 360 && { fontSize: 18 }]}>“Give warmth. Share care.”</Text><View style={s.ornament} /></View>
-            <View style={s.tags}>
+            <View style={[s.tags, compact && s.compactTags]}>
               <View style={[s.tag, { backgroundColor: '#f5e4ed' }]}><Text style={[s.tagText, { color: '#63304f' }]}>Blankets &amp; warm clothes</Text></View>
               <View style={[s.tag, { backgroundColor: '#fae8d9' }]}><Text style={[s.tagText, { color: '#663b2a' }]}>Food</Text></View>
               <View style={[s.tag, { backgroundColor: '#eee6f1' }]}><Text style={[s.tagText, { color: '#55385e' }]}>Animal care</Text></View>
             </View>
           </View>
-          <View style={[s.card, { marginTop: signup ? 35 : 51 }]}>
+          <View style={[s.card, compact && s.compactCard, { marginTop: compact ? 12 : signup ? 35 : 51 }]}>
             <View style={s.heading}>
               <Text accessibilityRole="header" style={[s.title, signup && { fontSize: 30 }]}>{signup ? 'Create your account' : 'Log in'}</Text>
               <Text style={s.subtitle}>{signup ? 'Ask for help or offer support in Bhopal.' : 'Browse requests and offer what you can.'}</Text>
@@ -142,15 +146,19 @@ export const s = StyleSheet.create({
   canvas: { width: '100%', maxWidth: 440 },
   backdrop: { position: 'absolute', top: 0, left: 0, width: '100%', height: 375 },
   header: { alignItems: 'center', paddingTop: 41 },
+  compactHeader: { paddingTop: 18 },
   language: { position: 'absolute', right: 24, top: 20, width: 44, height: 38, borderWidth: 1, borderColor: '#c79bb8', borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff9fcd1' },
   logo: { width: 267, height: 178 },
+  compactLogo: { width: 200, height: 133 },
   quoteRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 4 },
   ornament: { height: 1, width: 17, backgroundColor: '#b66b96ab' },
   quote: { fontFamily: 'Fraunces_400Regular_Italic', fontSize: 22, lineHeight: 30, color: '#69294f' },
   tags: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 7, marginTop: 11, paddingHorizontal: 20 },
+  compactTags: { marginTop: 6 },
   tag: { paddingHorizontal: 11, paddingVertical: 6, borderRadius: 99 },
   tagText: { fontFamily: 'Inter_600SemiBold', fontSize: 12, lineHeight: 17 },
   card: { marginHorizontal: 24, borderWidth: 1, borderColor: '#efe2eb', borderRadius: 28, paddingHorizontal: 24, paddingTop: 26, paddingBottom: 24, backgroundColor: '#fff', boxShadow: '0px 2px 6px #5220440d, 0px 5px 18px #5220441c' },
+  compactCard: { paddingTop: 18, paddingBottom: 18 },
   heading: { gap: 6, marginBottom: 24 },
   title: { fontFamily: 'Fraunces_400Regular', fontSize: 34, lineHeight: 40, letterSpacing: -0.7, color: '#352031' },
   subtitle: { fontFamily: 'Inter_400Regular', fontSize: 14, lineHeight: 21, color: '#655261' },

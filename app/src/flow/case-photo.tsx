@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Image } from 'expo-image';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { Pressable, Text } from './localized-native';
 import { getCasePhotoUrl, getOutcomePhotoUrl, type Category } from './api';
 import { colors } from './ui';
 

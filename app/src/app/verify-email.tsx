@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { View } from 'react-native';
+import { Pressable, Text, TextInput } from '../flow/localized-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { confirmSignUp, resendSignUpCode } from 'aws-amplify/auth';
 import { AccountStep } from '../components/AccountStep';
