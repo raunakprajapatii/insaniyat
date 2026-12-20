@@ -126,6 +126,7 @@ const hindi: Record<string, string> = {
   'Unable to load fonts. Please reopen the app.': 'फ़ॉन्ट लोड नहीं हुए। कृपया ऐप फिर खोलें।',
   'Before you record': 'दर्ज करने से पहले', 'What Bhopal members will see': 'भोपाल के सदस्य क्या देखेंगे',
   'Added to My Commitments': 'मेरी प्रतिबद्धताओं में जोड़ा गया', 'Claimed by you': 'आपने ज़िम्मेदारी ली',
+  'Explore map': 'नक्शा देखें',
   '“Give warmth. Share care.”': '“गर्माहट दें। देखभाल बाँटें।”',
   'Submitted': 'भेजा गया', 'Your request needs a reply': 'आपके अनुरोध को जवाब चाहिए',
   'You’re assigned until': 'आपको यह कार्य सौंपा गया है, अंतिम समय',

@@ -11,7 +11,7 @@ import { useLanguage } from '../flow/language';
 
 export function AuthScreen({ mode }: { mode: 'login' | 'signup' }) {
   const signup = mode === 'signup';
-  const { width, height } = useWindowDimensions();
+  const { height } = useWindowDimensions();
   const compact = height < 900;
   const insets = useSafeAreaInsets();
   const { language, setLanguage } = useLanguage();
@@ -102,7 +102,7 @@ export function AuthScreen({ mode }: { mode: 'login' | 'signup' }) {
           <View style={[s.header, compact && s.compactHeader]}>
             <Pressable accessibilityRole="button" accessibilityLabel={language === 'en' ? 'Switch to Hindi' : 'Switch to English'} hitSlop={8} style={s.language} onPress={() => setLanguage(language === 'en' ? 'hi' : 'en')}><Text style={s.link}>{language === 'en' ? 'en' : 'हि'}</Text></Pressable>
             <Image source={require('../../assets/figma/wordmark.png')} accessibilityLabel="Insaaniyat" style={[s.logo, compact && s.compactLogo]} contentFit="cover" />
-            <View style={s.quoteRow}><View style={s.ornament} /><Text style={[s.quote, width < 360 && { fontSize: 18 }]}>“Give warmth. Share care.”</Text><View style={s.ornament} /></View>
+            <View style={s.authQuoteBlock}><Text translate={false} style={s.authQuote}>{language === 'hi' ? '“मदद करने वाले हाथ, प्रार्थना करने वाले होंठों से कहीं बेहतर हैं।”' : '“Helping hands are better than praying lips.”'}</Text><Text translate={false} style={s.quoteAuthor}>{language === 'hi' ? '— मदर टेरेसा' : '— Mother Teresa'}</Text></View>
             <View style={[s.tags, compact && s.compactTags]}>
               <View style={[s.tag, { backgroundColor: '#f5e4ed' }]}><Text style={[s.tagText, { color: '#63304f' }]}>Blankets &amp; warm clothes</Text></View>
               <View style={[s.tag, { backgroundColor: '#fae8d9' }]}><Text style={[s.tagText, { color: '#663b2a' }]}>Food</Text></View>
@@ -150,6 +150,9 @@ export const s = StyleSheet.create({
   language: { position: 'absolute', right: 24, top: 20, width: 44, height: 38, borderWidth: 1, borderColor: '#c79bb8', borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff9fcd1' },
   logo: { width: 267, height: 178 },
   compactLogo: { width: 200, height: 133 },
+  authQuoteBlock: { width: '100%', paddingHorizontal: 28, alignItems: 'center', gap: 4, marginTop: 4 },
+  authQuote: { fontFamily: 'Fraunces_400Regular_Italic', fontSize: 16, lineHeight: 23, color: '#69294f', textAlign: 'center', flexShrink: 1 },
+  quoteAuthor: { fontFamily: 'Inter_600SemiBold', fontSize: 11, lineHeight: 16, color: '#792655', textAlign: 'center' },
   quoteRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 4 },
   ornament: { height: 1, width: 17, backgroundColor: '#b66b96ab' },
   quote: { fontFamily: 'Fraunces_400Regular_Italic', fontSize: 22, lineHeight: 30, color: '#69294f' },
